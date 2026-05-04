@@ -1,0 +1,72 @@
+﻿using APID3.Models;
+using APID3.Repos;
+using Microsoft.AspNetCore.Mvc;
+
+namespace APID3.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class DepartmentController : ControllerBase
+    {
+        private readonly GenericRepository<Department> _repository;
+
+        public DepartmentController(GenericRepository<Department> repository)
+        {
+            _repository = repository;
+        }
+
+        // GET: api/<DepartmentController>
+        [HttpGet]
+        public async Task<IEnumerable<Department>> Get()
+        {
+            return await _repository.GetAllAsync();
+        }
+
+        // GET api/<DepartmentController>/5
+        [HttpGet("{id}")]
+        public async Task<ActionResult<Department>> Get(int id)
+        {
+            var department = await _repository.GetByIdAsync(id);
+            if (department == null)
+            {
+                return NotFound();
+            }
+            return department;
+        }
+
+        // POST api/<DepartmentController>
+        [HttpPost]
+        public async Task<IActionResult> Post([FromBody] Department value)
+        {
+            await _repository.AddAsync(value);
+            return CreatedAtAction(nameof(Get), new { id = value.Id }, value);
+        }
+
+        // PUT api/<DepartmentController>/5
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Put(int id, [FromBody] Department value)
+        {
+            if (id != value.Id)
+            {
+                return BadRequest();
+            }
+            
+            await _repository.UpdateAsync(value);
+            return NoContent();
+        }
+
+        // DELETE api/<DepartmentController>/5
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var department = await _repository.GetByIdAsync(id);
+            if (department == null)
+            {
+                return NotFound();
+            }
+            
+            await _repository.RemoveAsync(department);
+            return NoContent();
+        }
+    }
+}

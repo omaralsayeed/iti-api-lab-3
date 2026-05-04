@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Departments List</title>
+    <style>
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid black; padding: 8px; text-align: left; }
+    </style>
+</head>
+<body>
+    <h1>Departments List</h1>
+    <a href="add-department.html">Add New Department</a><br><br>
+    <table>
+        <thead>
+            <tr>
+                <th>Department Name</th>
+                <th>Employees</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+        </tbody>
+    </table>
+    
+    <div id="scriptContainer"></div>
+
+    <script>
+        async function fetchDepartments() {
+            const response = await fetch('/api/department/getall');
+            const data = await response.json();
+            
+            const tbody = document.getElementById('tableBody');
+            const scriptContainer = document.getElementById('scriptContainer');
+            
+            tbody.innerHTML = '';
+            scriptContainer.innerHTML = '';
+            
+            data.forEach(item => {
+                const tr = document.createElement('tr');
+                
+                const tdName = document.createElement('td');
+                tdName.textContent = item.departmentName;
+                
+                const tdEmployees = document.createElement('td');
+                tdEmployees.textContent = item.employeeNames.join(', ');
+                
+                const tdStatus = document.createElement('td');
+                tdStatus.textContent = item.statusAlert.includes("overloaded") ? "Overloaded" : "Normal";
+                
+                tr.appendChild(tdName);
+                tr.appendChild(tdEmployees);
+                tr.appendChild(tdStatus);
+                
+                tbody.appendChild(tr);
+
+                // Try executing the script for the alert
+                const scriptMatch = item.statusAlert.match(/<script>(.*?)<\/script>/);
+                if (scriptMatch && scriptMatch[1]) {
+                    const newScript = document.createElement('script');
+                    newScript.text = scriptMatch[1];
+                    scriptContainer.appendChild(newScript);
+                }
+            });
+        }
+        
+        fetchDepartments();
+    </script>
+</body>
+</html>

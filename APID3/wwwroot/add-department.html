@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Department</title>
+</head>
+<body>
+    <h1>Add New Department</h1>
+    <form id="addForm">
+        <label>Name: <input type="text" id="name" required></label><br><br>
+        <label>Location: <input type="text" id="location" required></label><br><br>
+        <label>Phone Number: <input type="text" id="phoneNumber"></label><br><br>
+        <label>Hanger: <input type="text" id="hanger"></label><br><br>
+        <button type="submit">Add Department</button>
+    </form>
+
+    <script>
+        document.getElementById('addForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('name').value,
+                location: document.getElementById('location').value,
+                phoneNumber: document.getElementById('phoneNumber').value,
+                hanger: document.getElementById('hanger').value
+            };
+
+            const response = await fetch('/api/department', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (response.ok) {
+                alert('Department added successfully!');
+                window.location.href = 'departments.html';
+            } else {
+                alert('Failed to add department');
+            }
+        });
+    </script>
+</body>
+</html>

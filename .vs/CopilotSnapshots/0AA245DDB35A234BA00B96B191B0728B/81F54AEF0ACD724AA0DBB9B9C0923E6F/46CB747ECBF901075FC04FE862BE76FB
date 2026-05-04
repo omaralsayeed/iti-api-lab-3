@@ -1,0 +1,6 @@
+﻿namespace APID3.Repos
+{
+    public class ApplicationDbContext
+    {
+    }
+}

@@ -1,0 +1,26 @@
+﻿using APID3.Models;
+
+namespace APID3.Repos
+{
+    public class GenericRepository<T> where T : class
+    {
+        private ApplicationDbContext _context;
+        private DbSet<T> _dbSet;
+
+        public GenericRepository(ApplicationDbContext context)
+        {
+            _context = context;
+            _dbSet = _context.Set<T>();
+        }
+
+        public async Task<IEnumerable<T>> GetAllAsync()
+        {
+            return await _dbSet.ToListAsync();
+        }
+
+        public async Task AddAsync(T entity)
+        {
+            await _dbSet.AddAsync(entity);
+        }
+    }
+}
